@@ -1,0 +1,146 @@
+{
+  "entry_files": {
+    "r1_loader.py": "8a2d5eca9049877649097413ef98366edc7ed5cd5d49a8270c06f5ad12e340f0",
+    "script.py": "88d1e175f13d04699ab3359ad0bc0fa20989ef2e51c125cd875d7f927dec363c"
+  },
+  "modules": [
+    {
+      "canonical_source": "packages/M5_H1/Sheet_Transfer_M5_H1.pushbutton/vendor/m31_infrastructure.py",
+      "module": "m31_infrastructure",
+      "path": "vendor/m31_infrastructure.py",
+      "sha256": "c6709dccb29958d4b96beeb98f182d898f7c05b2b7aca82adc9af402a2f36de3",
+      "upstream_source": "PLEGTVOS_ModuleEngine.extension\\PLEGTVOS_ModuleEngine.tab\\Dev.panel\\Sheet_Transfer_M30_Probe.pushbutton\\m31_infrastructure.py"
+    },
+    {
+      "canonical_source": "packages/M5_H1/Sheet_Transfer_M5_H1.pushbutton/vendor/m30_contract.py",
+      "module": "m30_contract",
+      "path": "vendor/m30_contract.py",
+      "sha256": "aafa55aa4ebe1abd4f854544110973a16a3d64aa541b942d7c4f173868f7093c",
+      "upstream_source": "PLEGTVOS_ModuleEngine.extension\\PLEGTVOS_ModuleEngine.tab\\Dev.panel\\Sheet_Transfer_M30_Probe.pushbutton\\m30_contract.py"
+    },
+    {
+      "canonical_source": "packages/M5_H1/Sheet_Transfer_M5_H1.pushbutton/vendor/m30_preflight.py",
+      "module": "m30_preflight",
+      "path": "vendor/m30_preflight.py",
+      "sha256": "8e72e4b28078e5e6eff3053a17dfb843739af173a4ef74f79a3d6d0a2e70ad82",
+      "upstream_source": "PLEGTVOS_ModuleEngine.extension\\PLEGTVOS_ModuleEngine.tab\\Dev.panel\\Sheet_Transfer_M30_Probe.pushbutton\\m30_preflight.py"
+    },
+    {
+      "canonical_source": "packages/M5_H1/Sheet_Transfer_M5_H1.pushbutton/vendor/m30_reporting.py",
+      "module": "m30_reporting",
+      "path": "vendor/m30_reporting.py",
+      "sha256": "6d75999cd8a9a7816a8cd817ef690a0792fcfb7fba26da64d1d62276a3e3129a",
+      "upstream_source": "PLEGTVOS_ModuleEngine.extension\\PLEGTVOS_ModuleEngine.tab\\Dev.panel\\Sheet_Transfer_M30_Probe.pushbutton\\m30_reporting.py"
+    },
+    {
+      "canonical_source": "packages/M5_H1/Sheet_Transfer_M5_H1.pushbutton/vendor/m30_core.py",
+      "module": "m30_core",
+      "path": "vendor/m30_core.py",
+      "sha256": "c5f28af24f8288b72b3ad596763dd77bede429e7c653a2b751937f702ce26e0e",
+      "upstream_source": "PLEGTVOS_ModuleEngine.extension\\PLEGTVOS_ModuleEngine.tab\\Dev.panel\\Sheet_Transfer_M30_Probe.pushbutton\\m30_core.py"
+    },
+    {
+      "canonical_source": "packages/M5_H1/Sheet_Transfer_M5_H1.pushbutton/vendor/m30_revit.py",
+      "module": "m30_revit",
+      "path": "vendor/m30_revit.py",
+      "sha256": "d6a8cc0ee844c951a91007783157d3a0b4ba0aceee8ce54a584b0db2eb45932b",
+      "upstream_source": "PLEGTVOS_ModuleEngine.extension\\PLEGTVOS_ModuleEngine.tab\\Dev.panel\\Sheet_Transfer_M30_Probe.pushbutton\\m30_revit.py"
+    },
+    {
+      "canonical_source": "packages/M5_H1/Sheet_Transfer_M5_H1.pushbutton/vendor/inspect31_predicate.py",
+      "module": "inspect31_predicate",
+      "path": "vendor/inspect31_predicate.py",
+      "sha256": "c6709dccb29958d4b96beeb98f182d898f7c05b2b7aca82adc9af402a2f36de3",
+      "upstream_source": "PLEGTVOS_ModuleEngine.extension\\PLEGTVOS_ModuleEngine.tab\\Dev.panel\\Sheet_Transfer_M31_Inspect.pushbutton\\inspect31_predicate.py"
+    },
+    {
+      "canonical_source": "packages/M5_H1/Sheet_Transfer_M5_H1.pushbutton/vendor/inspect31.py",
+      "module": "inspect31",
+      "path": "vendor/inspect31.py",
+      "sha256": "151ea376cca9a2b23b96327cd3e20ce9fce94a71fc2cb6cebb5f117525708255",
+      "upstream_source": "PLEGTVOS_ModuleEngine.extension\\PLEGTVOS_ModuleEngine.tab\\Dev.panel\\Sheet_Transfer_M31_Inspect.pushbutton\\inspect31.py"
+    },
+    {
+      "canonical_source": "packages/M5_H1/Sheet_Transfer_M5_H1.pushbutton/vendor/inspect31_revit.py",
+      "module": "inspect31_revit",
+      "path": "vendor/inspect31_revit.py",
+      "sha256": "d11ebe6d86974384412cea1b8e3c2b4a8fd9c32cc7fa0f413f779bb6348bb90d",
+      "upstream_source": "PLEGTVOS_ModuleEngine.extension\\PLEGTVOS_ModuleEngine.tab\\Dev.panel\\Sheet_Transfer_M31_Inspect.pushbutton\\inspect31_revit.py"
+    },
+    {
+      "canonical_source": "packages/M5_H1/Sheet_Transfer_M5_H1.pushbutton/vendor/inspect31_report.py",
+      "module": "inspect31_report",
+      "path": "vendor/inspect31_report.py",
+      "sha256": "527449d1397a4d9407367a353ee3e1d92b73a3c8a47157727b8eaa1990d01e1a",
+      "upstream_source": "PLEGTVOS_ModuleEngine.extension\\PLEGTVOS_ModuleEngine.tab\\Dev.panel\\Sheet_Transfer_M31_Inspect.pushbutton\\inspect31_report.py"
+    },
+    {
+      "canonical_source": "packages/M5_H1/Sheet_Transfer_M5_H1.pushbutton/vendor/revision_content.py",
+      "module": "revision_content",
+      "path": "vendor/revision_content.py",
+      "sha256": "2d8ad6a630cfb0eb4370efdd4d6b1cfbb0d3a5c18a8f8b5628ccca010ee8691c",
+      "upstream_source": "PLEGTVOS_ModuleEngine.extension\\PLEGTVOS_ModuleEngine.tab\\Dev.panel\\Sheet_Transfer_M31_Inspect.pushbutton\\revision_content.py"
+    },
+    {
+      "canonical_source": "packages/M5_H1/Sheet_Transfer_M5_H1.pushbutton/vendor/scb_contract.py",
+      "module": "scb_contract",
+      "path": "vendor/scb_contract.py",
+      "sha256": "2a36c9aa2eb3278a16cea682a832b6255e5b288f023acbdfa0723cb96f2b4eed",
+      "upstream_source": "PLEGTVOS_ModuleEngine.extension\\PLEGTVOS_ModuleEngine.tab\\Dev.panel\\Sheet_Transfer_OVT_ScopeBox.pushbutton\\scb_contract.py"
+    },
+    {
+      "canonical_source": "packages/M5_H1/Sheet_Transfer_M5_H1.pushbutton/vendor/scb_reporting.py",
+      "module": "scb_reporting",
+      "path": "vendor/scb_reporting.py",
+      "sha256": "85707d2b493e63da003a29a399be1ec35a0bc620a088232175c7c018183640da",
+      "upstream_source": "PLEGTVOS_ModuleEngine.extension\\PLEGTVOS_ModuleEngine.tab\\Dev.panel\\Sheet_Transfer_OVT_ScopeBox.pushbutton\\scb_reporting.py"
+    },
+    {
+      "canonical_source": "packages/M5_H1/Sheet_Transfer_M5_H1.pushbutton/vendor/scb_type_inspection.py",
+      "module": "scb_type_inspection",
+      "path": "vendor/scb_type_inspection.py",
+      "sha256": "a18a43b4de779143f5b717477940074fe7ed77cd05574ed79e72f51f0ca53c74",
+      "upstream_source": "PLEGTVOS_ModuleEngine.extension\\PLEGTVOS_ModuleEngine.tab\\Dev.panel\\Sheet_Transfer_OVT_ScopeBox.pushbutton\\scb_type_inspection.py"
+    },
+    {
+      "canonical_source": "packages/M5_H1/Sheet_Transfer_M5_H1.pushbutton/vendor/native_revision_compare.py",
+      "module": "native_revision_compare",
+      "path": "vendor/native_revision_compare.py",
+      "sha256": "b115145f6c0b3786ca2e631f0f2a33490ea3fe78507983a6ebabd6cdb371cb62",
+      "upstream_source": "experiments\\native_revision_compare.py"
+    },
+    {
+      "canonical_source": "packages/M5_H1/Sheet_Transfer_M5_H1.pushbutton/vendor/native_fidelity.py",
+      "module": "native_fidelity",
+      "path": "vendor/native_fidelity.py",
+      "sha256": "905ec5d38fd0c27b2458abf5ef5a7020c42dafdff2ac6bafa684e9f5c2251e2d",
+      "upstream_source": "experiments\\bulk_sheet_transfer\\native_fidelity.py"
+    },
+    {
+      "canonical_source": "PLEGTVOS_ModuleEngine.extension/PLEGTVOS_ModuleEngine.tab/Dev.panel/Sheet_Transfer_M5_R1.pushbutton/r1_contract.py",
+      "module": "r1_contract",
+      "path": "r1_contract.py",
+      "sha256": "84b00a3d3b571193baf90fbdc967e031c416b5d95d399e2174b7b1a01acb73c6"
+    },
+    {
+      "canonical_source": "PLEGTVOS_ModuleEngine.extension/PLEGTVOS_ModuleEngine.tab/Dev.panel/Sheet_Transfer_M5_R1.pushbutton/r1_reporting.py",
+      "module": "r1_reporting",
+      "path": "r1_reporting.py",
+      "sha256": "e86483ecb8a4a3e95669378c206aa813c582a8f91ed7556804c6db43b3fbd1ac"
+    },
+    {
+      "canonical_source": "PLEGTVOS_ModuleEngine.extension/PLEGTVOS_ModuleEngine.tab/Dev.panel/Sheet_Transfer_M5_R1.pushbutton/r1_core.py",
+      "module": "r1_core",
+      "path": "r1_core.py",
+      "sha256": "dcb479ab04e2f1aea0612a7ca66ea0ee513efeb45e11c3042972dfe3e48825ff"
+    },
+    {
+      "canonical_source": "PLEGTVOS_ModuleEngine.extension/PLEGTVOS_ModuleEngine.tab/Dev.panel/Sheet_Transfer_M5_R1.pushbutton/r1_revit.py",
+      "module": "r1_revit",
+      "path": "r1_revit.py",
+      "sha256": "f966f542e80bd7edfd702867ad0524cd2a151c99b6842446b943b24edccd1341"
+    }
+  ],
+  "root": "BUTTON",
+  "schema": "PLEGTVOS_R1_DEPENDENCIES/2"
+}

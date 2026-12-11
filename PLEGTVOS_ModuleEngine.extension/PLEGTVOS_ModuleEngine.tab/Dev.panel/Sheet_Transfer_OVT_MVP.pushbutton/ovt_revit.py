@@ -1,0 +1,488 @@
+# -*- coding: utf-8 -*-
+"""The only Revit mutation boundary for the development-only OVT_MVP experiment."""
+import os
+import time
+import sys
+import uuid
+from Autodesk.Revit import DB
+from ovt_core import validate_destination
+from ovt_reporting import text_type, write
+
+_UNRESOLVED = []
+
+
+def name(element):
+    return text_type(DB.Element.Name.__get__(element))
+
+
+def identity(element):
+    if element is None or not element.IsValidObject or not element.UniqueId:
+        raise ValueError('Element identity unavailable')
+    return {'id': text_type(element.Id.Value), 'unique_id': text_type(element.UniqueId)}
+
+
+def same_document(source, destination):
+    # Native object equality, never a path or ProjectInformation element UID test.
+    if not source.IsValidObject or not destination.IsValidObject:
+        raise ValueError('Document identity unavailable: invalid object')
+    forward = source.Equals(destination)
+    reverse = destination.Equals(source)
+    if forward not in (True, False) or reverse not in (True, False) or forward != reverse:
+        raise ValueError('Document identity unavailable: inconsistent native equality')
+    return bool(forward)
+
+
+def document_state(doc):
+    path = text_type(doc.PathName)
+    return {'valid': bool(doc.IsValidObject), 'project': not doc.IsFamilyDocument,
+            'saved_local': bool(path and os.path.isabs(path) and not path.startswith('\\\\')
+                                and path.lower().endswith('.rvt') and os.path.isfile(path)),
+            'path': path, 'title': text_type(doc.Title),
+            'project_information_unique_id': text_type(doc.ProjectInformation.UniqueId),
+            'stable_file_model_identity': {'status': 'UNAVAILABLE',
+                                           'reason': 'No independent file/model identity established by OVT_MVP'},
+            'read_only': bool(doc.IsReadOnly), 'linked': bool(doc.IsLinked),
+            'modifiable': bool(doc.IsModifiable), 'workshared': bool(doc.IsWorkshared),
+            'cloud': bool(doc.IsModelInCloud), 'modified': bool(doc.IsModified)}
+
+
+def collect(doc, cls=None, category=None, owner=None, cap=20000, instances=False, collection_name="inventory", document_role="UNSPECIFIED"):
+    if cls is None and category is None and owner is None:
+        raise ValueError('OVT_MVP inventory requires an explicit class or category filter')
+    started = time.time()
+    deadline = started + 60
+    collector = DB.FilteredElementCollector(doc)
+    iterator = None
+    try:
+        if cls is not None: collector = collector.OfClass(cls)
+        if category is not None: collector = collector.OfCategory(category)
+        if owner is not None: collector = collector.OwnedByView(owner)
+        if instances: collector = collector.WhereElementIsNotElementType()
+        iterator = collector.GetElementIterator()
+        iterator.Reset()
+        values = []
+        while iterator.MoveNext():
+            now = time.time()
+            if now > deadline or len(values) >= cap:
+                # MoveNext was true: exhaustion has NOT been observed. Never
+                # infer the class or count/time cause from a generic exception.
+                def safe_text(read):
+                    try: return text_type(read())[:512]
+                    except Exception: return 'UNAVAILABLE'
+                details = {
+                    'stage': 'bounded_collection', 'collection': collection_name,
+                    'document_role': document_role,
+                    'document_title': safe_text(lambda: doc.Title),
+                    'document_path': safe_text(lambda: doc.PathName),
+                    'revit_class': safe_text(lambda: cls.__name__) if cls is not None else None,
+                    'category': safe_text(lambda: category) if category is not None else None,
+                    'owner_view_id': safe_text(lambda: owner.Value) if owner is not None else None,
+                    'scope': 'VIEW_OWNED' if owner is not None else 'DOCUMENT',
+                    'cap': cap, 'processed': len(values),
+                    'native_filter_applied': True, 'instances_only': instances,
+                    'collector_exhaustion_observed': False,
+                    'limit_exceeded': len(values) >= cap,
+                    'time_budget_exceeded': now > deadline,
+                    'elapsed_seconds': now - started, 'time_budget_seconds': 60,
+                    'last_processed_identity': {
+                        'id': safe_text(lambda: values[-1].Id.Value),
+                        'unique_id': safe_text(lambda: values[-1].UniqueId)
+                    } if values else None}
+                raise RuntimeError('Bounded OVT_MVP inventory incomplete: ' +
+                                   json.dumps(details, ensure_ascii=True, sort_keys=True))
+            values.append(iterator.Current)
+        if time.time() > deadline:
+            raise RuntimeError('OVT_MVP collection exceeded cooperative budget at exhaustion')
+        return values
+    finally:
+        try:
+            if iterator is not None: iterator.Dispose()
+        finally:
+            collector.Dispose()
+
+
+def symbol_info(doc, symbol):
+    if symbol is None or not symbol.IsValidObject or not symbol.Document.Equals(doc):
+        raise ValueError('Title-block symbol missing or from another document')
+    if not isinstance(symbol, DB.FamilySymbol) or symbol.Id == DB.ElementId.InvalidElementId:
+        raise ValueError('Expected destination FamilySymbol')
+    if symbol.Category is None or symbol.Category.Id != DB.ElementId(DB.BuiltInCategory.OST_TitleBlocks):
+        raise ValueError('Expected OST_TitleBlocks')
+    if symbol.Family.FamilyPlacementType != DB.FamilyPlacementType.ViewBased:
+        raise ValueError('Expected ViewBased title-block family')
+    current = doc.GetElement(symbol.Id)
+    if current is None or current.UniqueId != symbol.UniqueId:
+        raise ValueError('Stale title-block selection')
+    row = identity(symbol)
+    row.update({'family': text_type(symbol.FamilyName), 'name': name(symbol),
+                'active': bool(symbol.IsActive)})
+    return row
+
+
+class NativeTransaction(object):
+    def __init__(self, native): self.native = native
+    def Start(self): return text_type(self.native.Start())
+    def GetStatus(self): return text_type(self.native.GetStatus())
+    def Commit(self): return text_type(self.native.Commit())
+    def RollBack(self): return text_type(self.native.RollBack())
+    def Dispose(self): self.native.Dispose()
+
+
+class AbortFailures(DB.IFailuresPreprocessor):
+    __namespace__ = 'PlegtvosOVT_MVP_' + uuid.uuid4().hex
+
+    def __init__(self, evidence): self.evidence = evidence
+
+    def PreprocessFailures(self, accessor):
+        try:
+            messages = accessor.GetFailureMessages()
+            if messages.Count == 0:
+                return DB.FailureProcessingResult.Continue
+            for message in messages:
+                if len(self.evidence) >= 100:
+                    break
+                self.evidence.append({'severity': text_type(message.GetSeverity()),
+                                      'description': text_type(message.GetDescriptionText())[:1000]})
+        except Exception:
+            self.evidence.append({'status': 'FAILURE_DETAILS_UNAVAILABLE'})
+        # All warnings/errors reject the experiment. Nothing is deleted or resolved.
+        return DB.FailureProcessingResult.ProceedWithRollBack
+
+
+
+
+import json
+import hashlib
+import traceback
+from System.Collections.Generic import List
+from ovt_core import copy_or_recreate, CopyRejected
+from ovt_contract import require_fixture, require_names, require_placement
+
+def point(value):
+    return [value.X, value.Y, value.Z]
+
+
+def owned(doc, value, cls):
+    if value is None or not isinstance(value, cls) or not value.IsValidObject:
+        raise ValueError('Missing or wrong selected object class')
+    if not same_document(doc, value.Document):
+        raise ValueError('Selected object belongs to another document')
+    current = doc.GetElement(value.UniqueId)
+    if current is None or current.Id != value.Id:
+        raise ValueError('Selected object identity changed')
+    return current
+
+
+def plan_properties(view):
+    return {'name': name(view), 'scale': view.Scale,
+            'detail_level': text_type(view.DetailLevel),
+            'display_style': text_type(view.DisplayStyle),
+            'discipline': text_type(view.Discipline),
+            'crop_active': bool(view.CropBoxActive), 'crop_visible': bool(view.CropBoxVisible)}
+
+
+def parameter_id(element, builtin):
+    param = element.get_Parameter(builtin)
+    if param is None or param.StorageType != DB.StorageType.ElementId:
+        raise ValueError('Required element-reference parameter unavailable: ' + text_type(builtin))
+    return param.AsElementId()
+
+
+def code_hashes():
+    result = {}
+    for filename in sorted(os.listdir(os.path.dirname(__file__))):
+        if filename.endswith('.py'):
+            with open(os.path.join(os.path.dirname(__file__), filename), 'rb') as stream:
+                result[filename] = hashlib.sha256(stream.read()).hexdigest()
+    return result
+
+
+def version(doc):
+    value = DB.Document.GetDocumentVersion(doc)
+    try:
+        return (text_type(value.VersionGUID), value.NumberOfSaves)
+    finally:
+        value.Dispose()
+
+
+
+class AbortDuplicateTypes(DB.IDuplicateTypeNamesHandler):
+    __namespace__ = 'PlegtvosOVTTypes_' + uuid.uuid4().hex
+    def __init__(self): self.encountered = False
+    def OnDuplicateTypeNamesFound(self, args):
+        self.encountered = True
+        return DB.DuplicateTypeAction.Abort
+
+
+def content(doc, view):
+    rows = []
+    for e in collect(doc, owner=view.Id, cap=500, collection_name='selected_owned_content'):
+        row = identity(e)
+        row['class'] = text_type(e.GetType().FullName)
+        row['owner'] = text_type(e.OwnerViewId.Value)
+        if e.OwnerViewId != view.Id: raise ValueError('Ambiguous native owned-element relationship')
+        try:
+            row['name'] = name(e)[:512]
+            row['category'] = text_type(e.Category.Id.Value) if e.Category is not None else None
+        except Exception as exc:
+            row['metadata_error'] = type(exc).__name__
+        kind = row['class'].split('.')[-1]
+        row['fidelity'] = ('UNSUPPORTED_AUTHORED_CONTENT' if kind in
+                          ('TextNote','Dimension','DetailLine','DetailCurve','IndependentTag','FilledRegion','RoomTag')
+                          else 'UNASSESSED_CONTENT_OR_SUPPORT')
+        if isinstance(e, DB.ScheduleSheetInstance):
+            row['automatic_revision'] = bool(e.IsTitleblockRevisionSchedule)
+            row['fidelity'] = 'TITLEBLOCK_REVISION_NOT_TRANSFERRED' if row['automatic_revision'] else 'UNSUPPORTED_SCHEDULE'
+        rows.append(row)
+    return sorted(rows,key=lambda r:r['unique_id'])
+
+
+def selected_fixture(doc, view):
+    view = owned(doc, view, DB.ViewPlan)
+    placements = [p for p in collect(doc, cls=DB.Viewport, cap=2000) if p.ViewId == view.Id]
+    if len(placements) != 1: raise ValueError('Select a floor plan with exactly one associated viewport')
+    vp = placements[0]; sheet = owned(doc,doc.GetElement(vp.SheetId),DB.ViewSheet)
+    blocks = collect(doc, category=DB.BuiltInCategory.OST_TitleBlocks, owner=sheet.Id, cap=20, instances=True)
+    plan_content, sheet_content = content(doc,view), content(doc,sheet)
+    fixture = {'view_type':text_type(view.ViewType),'template':bool(view.IsTemplate),
+               'dependent':view.GetPrimaryViewId()!=DB.ElementId.InvalidElementId,
+               'associated_sheet_count':len(placements),'viewport_count':sheet.GetAllViewports().Count,
+               'titleblock_count':len(blocks),'placeholder':bool(sheet.IsPlaceholder),
+               'scale':view.Scale,'center':point(vp.GetBoxCenter()),'content_complete':True}
+    require_fixture(fixture)
+    return fixture,sheet,vp,blocks[0],plan_content,sheet_content
+
+
+class Host(object):
+    def __init__(self, source, destination, view, plan_type, level, symbol, acknowledged, directory):
+        self.source=source;self.destination=destination
+        self.source_uid=text_type(view.UniqueId);self.type_uid=text_type(plan_type.UniqueId)
+        self.level_uid=text_type(level.UniqueId);self.symbol_uid=text_type(symbol.UniqueId)
+        self.acknowledged=acknowledged;self.directory=directory;self.expected=None
+        self.failures=[];self.created_ids=[];self.created_uids=[];self.cleanup_uncertain=False
+        self.created_coverage_complete=True
+        self.handler=None;self.tokens={'source':uuid.uuid4().hex,'destination':uuid.uuid4().hex}
+        self.parent_transaction=None
+
+    def selection(self):
+        view=owned(self.source,self.source.GetElement(self.source_uid),DB.ViewPlan)
+        typ=owned(self.destination,self.destination.GetElement(self.type_uid),DB.ViewFamilyType)
+        level=owned(self.destination,self.destination.GetElement(self.level_uid),DB.Level)
+        symbol=self.destination.GetElement(self.symbol_uid);symbol_info(self.destination,symbol)
+        if typ.ViewFamily!=DB.ViewFamily.FloorPlan:raise ValueError('Fallback type must be destination FloorPlan')
+        return view,typ,level,symbol
+
+    def context(self):
+        if _UNRESOLVED:raise RuntimeError('Prior unresolved OVT experiment; operator intervention required')
+        if same_document(self.source,self.destination):raise ValueError('Source and destination are the same document')
+        if not self.source.IsValidObject or self.source.IsFamilyDocument or self.source.IsLinked or self.source.IsModifiable:
+            raise ValueError('Invalid source project or existing open source transaction')
+        validate_destination(document_state(self.destination),False,self.acknowledged)
+        view,typ,level,symbol=self.selection()
+        fixture,sheet,vp,block,plan_rows,sheet_rows=selected_fixture(self.source,view)
+        require_names(name(view),text_type(sheet.SheetNumber),
+                      [name(v) for v in collect(self.destination,cls=DB.View,cap=5000)],
+                      [text_type(s.SheetNumber) for s in collect(self.destination,cls=DB.ViewSheet,cap=2000)])
+        return {'source':{'title':text_type(self.source.Title),'path':text_type(self.source.PathName),
+                          'modified':bool(self.source.IsModified)},'destination':document_state(self.destination),
+                'source_view':identity(view),'source_sheet':identity(sheet),'source_viewport':identity(vp),
+                'source_titleblock':identity(block),'fixture':fixture,'properties':plan_properties(view),
+                'rotation':text_type(vp.Rotation),'sheet_number':text_type(sheet.SheetNumber),'sheet_name':name(sheet),
+                'source_plan_content':plan_rows,'source_sheet_content':sheet_rows,
+                'source_dependent_view_count':view.GetDependentViewIds().Count,
+                'fallback_type':identity(typ),'fallback_level':dict(identity(level),elevation=level.Elevation),
+                'destination_titleblock':symbol_info(self.destination,symbol),
+                'fidelity':'Selected plan/sheet/viewport relationship only. Authored/unknown content, templates, scope boxes, crop/view-range, revisions, labels and model geometry are NOT guaranteed transferred.',
+                'document_tokens':self.tokens}
+
+    def prepare(self):self.expected=self.context();return self.expected
+    def validate(self):
+        current=self.context()
+        if current!=self.expected:raise ValueError('Selection or fixture changed before transaction')
+        return dict(current,code_hashes=code_hashes(),engine=sys.version,adapter_path=__file__)
+
+    def relevant_inventory(self):
+        result={}
+        for cls,cap in ((DB.View,5000),(DB.Viewport,2000),(DB.Level,2000),(DB.ElementType,20000)):
+            rows=[]
+            for e in collect(self.destination,cls=cls,cap=cap,collection_name='rollback_'+cls.__name__):
+                rows.append(identity(e))
+            result[cls.__name__]=sorted(rows,key=lambda r:r['unique_id'])
+        return result
+
+    def snapshot(self):
+        # Reused context verifies selected source content; destination scope is declared, not full invariance.
+        return {'context':self.context(),'destination_relevant_identities':self.relevant_inventory()}
+    def preflight_report(self,report):
+        write(self.directory,report,'before');self.validate()
+    def group(self):return NativeTransaction(DB.TransactionGroup(self.destination,'OVT MVP - mandatory rollback'))
+    def transaction(self):
+        self.parent_transaction=NativeTransaction(DB.Transaction(self.destination,'OVT MVP plan-sheet-viewport'))
+        return self.parent_transaction
+    def configure_failures(self,transaction):
+        self.handler=AbortFailures(self.failures)
+        options=transaction.native.GetFailureHandlingOptions();options.SetFailuresPreprocessor(self.handler)
+        options.SetForcedModalHandling(True);options.SetClearAfterRollback(False)
+        transaction.native.SetFailureHandlingOptions(options)
+    def copy_transaction(self):return NativeTransaction(DB.SubTransaction(self.destination))
+    def copy_checkpoint(self):
+        view=self.source.GetElement(self.source_uid)
+        fixture,sheet,vp,block,plan_rows,sheet_rows=selected_fixture(self.source,view)
+        return {'destination':self.relevant_inventory(),'source_properties':plan_properties(view),
+                'source_fixture':fixture,'source_plan_content':plan_rows,'source_sheet_content':sheet_rows,
+                'source_modified':bool(self.source.IsModified)}
+
+    def record_created(self,report,key,element):
+        self.created_ids.append(element.Id);self.created_uids.append(text_type(element.UniqueId))
+        report['created'][key]=identity(element)
+
+    def copy_plan(self,report):
+        view,typ,level,symbol=self.selection()
+        before=set(text_type(v.UniqueId) for v in collect(self.destination,cls=DB.View,cap=5000))
+        ids=List[DB.ElementId]();ids.Add(view.Id)
+        options=DB.CopyPasteOptions();duplicate_handler=AbortDuplicateTypes();options.SetDuplicateTypeNamesHandler(duplicate_handler)
+        try:
+            try:
+                # Original OVT overload and optional transform, one selected primary only.
+                report['copy_status']='COPY_ATTEMPTED'
+                copied=DB.ElementTransformUtils.CopyElements(self.source,ids,self.destination,None,options)
+                report['copy_status']='COPY_ACCEPTED'
+            except Exception as exc:
+                native_type=text_type(exc.GetType().FullName) if hasattr(exc,'GetType') else type(exc).__name__
+                report['copy_status']='COPY_FAILED'
+                report['copy_exception']={'stage':'CopyElements','type':native_type,'message':text_type(exc)[:8000],
+                                          'traceback':traceback.format_exc()[-16000:],
+                                          'duplicate_types_aborted':duplicate_handler.encountered}
+                if native_type in ('Autodesk.Revit.Exceptions.ArgumentException','Autodesk.Revit.Exceptions.InvalidOperationException') or (duplicate_handler.encountered and native_type=='Autodesk.Revit.Exceptions.OperationCanceledException'):
+                    report['copy_status']='COPY_REJECTED'
+                    raise CopyRejected('Revit rejected document-to-document plan copy; see exact exception')
+                raise
+            report['copy_mapping_status']='COPY_MAPPING_ATTEMPTED'
+            self.created_coverage_complete=False
+            returned=[];iterator=copied.GetEnumerator();deadline=time.time()+60
+            try:
+                while iterator.MoveNext():
+                    if len(returned)>=2000 or time.time()>deadline:raise ValueError('Copy return IDs exceeded bounded coverage')
+                    eid=iterator.Current;self.created_ids.append(eid)
+                    e=self.destination.GetElement(eid)
+                    if e is None or not e.IsValidObject or not e.Document.Equals(self.destination):raise ValueError('Unresolved copied destination object')
+                    self.created_uids.append(text_type(e.UniqueId))
+                    returned.append(dict(identity(e),cls=text_type(e.GetType().FullName)))
+            finally:
+                if hasattr(iterator,'Dispose'):iterator.Dispose()
+            self.created_coverage_complete=True
+            report['copy_returned']=sorted(returned,key=lambda r:r['unique_id'])
+            candidates=[]
+            for row in returned:
+                e=self.destination.GetElement(row['unique_id'])
+                if isinstance(e,DB.ViewPlan) and not e.IsTemplate and e.ViewType==DB.ViewType.FloorPlan:
+                    if row['unique_id'] in before:raise ValueError('Copy mapped to pre-existing destination view')
+                    candidates.append(e)
+            if len(candidates)!=1:raise ValueError('Copy did not yield exactly one verifiable primary FloorPlan; no order-based mapping')
+            result=candidates[0]
+            if result.GetPrimaryViewId()!=DB.ElementId.InvalidElementId or name(result)!=name(view) or result.Scale!=view.Scale:
+                raise ValueError('Copied plan correspondence failed name/type/scale/primary checks')
+            report['copy_mapping_status']='COPY_MAPPING_VERIFIED'
+            self.record_created(report,'view',result);report['view_route']='COPIED_VIEW_ELEMENT'
+            report['view_fidelity']='Copy API accepted selected view element; detailed content equivalence NOT_VERIFIED'
+            return text_type(result.UniqueId)
+        except Exception as exc:
+            if report.get('copy_mapping_status')=='COPY_MAPPING_ATTEMPTED':
+                report['copy_mapping_status']='COPY_MAPPING_FAILED'
+                report['copy_mapping_exception']={'stage':'copy_mapping','type':type(exc).__name__,
+                    'message':text_type(exc)[:8000],'traceback':traceback.format_exc()[-16000:]}
+            raise
+        finally:options.Dispose()
+
+    def recreate_plan(self,report):
+        if self.parent_transaction.GetStatus()!='Started' or not self.destination.IsModifiable or self.failures:
+            raise ValueError('Parent transaction not safely available after rejected copy')
+        source,typ,level,symbol=self.selection()
+        report['fallback_status']='FALLBACK_ATTEMPTED'
+        try:
+            result=DB.ViewPlan.Create(self.destination,typ.Id,level.Id)
+        except Exception as exc:
+            report['fallback_status']='FALLBACK_FAILED'
+            report['fallback_exception']={'stage':'ViewPlan.Create',
+                'type':text_type(exc.GetType().FullName) if hasattr(exc,'GetType') else type(exc).__name__,
+                'message':text_type(exc)[:8000],'traceback':traceback.format_exc()[-16000:]}
+            raise
+        report['fallback_status']='FALLBACK_CREATED'
+        report['fallback_properties_status']='ATTEMPTED'
+        try:
+            self.record_created(report,'view',result)
+            result.ViewTemplateId=DB.ElementId.InvalidElementId
+            result.Name=self.expected['properties']['name'];result.Scale=source.Scale
+            result.DetailLevel=source.DetailLevel;result.DisplayStyle=source.DisplayStyle;result.Discipline=source.Discipline
+            result.CropBoxActive=False;result.CropBoxVisible=False
+        except Exception as exc:
+            report['fallback_properties_status']='FAILED'
+            report['fallback_properties_exception']={'stage':'fallback_identity_or_properties','type':type(exc).__name__,
+                'message':text_type(exc)[:8000],'traceback':traceback.format_exc()[-16000:]}
+            raise
+        report['fallback_properties_status']='COMPLETED'
+        report['view_route']='RECREATED_PLAN_NOT_FULL_VIEW_TRANSFER'
+        report['view_fidelity']='Destination-owned type/level, source name/scale/display settings only; crop, templates, view range, authored content and model geometry NOT transferred'
+        return text_type(result.UniqueId)
+
+    def create(self,report,injected):
+        report['created']={}
+        uid=copy_or_recreate(self,report)
+        if injected:raise RuntimeError('INJECTED_AFTER_VIEW_BEFORE_SHEET')
+        view=owned(self.destination,self.destination.GetElement(uid),DB.ViewPlan)
+        symbol=self.destination.GetElement(self.symbol_uid);symbol_info(self.destination,symbol)
+        sheet=DB.ViewSheet.Create(self.destination,symbol.Id);self.record_created(report,'sheet',sheet)
+        sheet.SheetNumber=self.expected['sheet_number'];sheet.Name=self.expected['sheet_name']
+        self.destination.Regenerate()
+        blocks=collect(self.destination,owner=sheet.Id,category=DB.BuiltInCategory.OST_TitleBlocks,instances=True,cap=20)
+        if len(blocks)!=1:raise ValueError('Created sheet must contain one title block')
+        self.record_created(report,'titleblock',blocks[0])
+        if not DB.Viewport.CanAddViewToSheet(self.destination,sheet.Id,view.Id):raise ValueError('View cannot be placed on created sheet')
+        center=self.expected['fixture']['center']
+        vp=DB.Viewport.Create(self.destination,sheet.Id,view.Id,DB.XYZ(*center));self.record_created(report,'viewport',vp)
+        source_vp=self.source.GetElement(self.expected['source_viewport']['unique_id']);vp.Rotation=source_vp.Rotation
+        self.destination.Regenerate();vp.SetBoxCenter(DB.XYZ(*center));self.destination.Regenerate()
+        # Track automatically generated plan/sheet dependencies too, without interpreting names/classes.
+        self.created_coverage_complete=False
+        report['created_owned_ids']=[]
+        for owner in (view,sheet):
+            for e in collect(self.destination,owner=owner.Id,cap=500):
+                self.created_ids.append(e.Id);self.created_uids.append(text_type(e.UniqueId));report['created_owned_ids'].append(identity(e))
+        self.created_coverage_complete=True
+
+    def verify_created(self,report):
+        c=report['created'];view=owned(self.destination,self.destination.GetElement(c['view']['unique_id']),DB.ViewPlan)
+        sheet=owned(self.destination,self.destination.GetElement(c['sheet']['unique_id']),DB.ViewSheet)
+        vp=owned(self.destination,self.destination.GetElement(c['viewport']['unique_id']),DB.Viewport)
+        block=owned(self.destination,self.destination.GetElement(c['titleblock']['unique_id']),DB.FamilyInstance)
+        if view.IsTemplate or view.ViewType!=DB.ViewType.FloorPlan or view.GetPrimaryViewId()!=DB.ElementId.InvalidElementId:
+            raise ValueError('Created view not primary FloorPlan')
+        owned(self.destination,view.GenLevel,DB.Level)
+        if report['view_route']=='RECREATED_PLAN_NOT_FULL_VIEW_TRANSFER':
+            if view.GenLevel.UniqueId!=self.level_uid or view.GetTypeId()!=self.destination.GetElement(self.type_uid).Id:
+                raise ValueError('Fallback destination type/level mismatch')
+        expected_properties=dict(self.expected['properties'])
+        if report['view_route']=='RECREATED_PLAN_NOT_FULL_VIEW_TRANSFER':
+            expected_properties.update(crop_active=False,crop_visible=False)
+            if view.ViewTemplateId!=DB.ElementId.InvalidElementId:raise ValueError('Fallback retained a template')
+        if plan_properties(view)!=expected_properties:raise ValueError('Supported display/crop properties mismatch')
+        if name(view)!=self.expected['properties']['name'] or view.Scale!=self.expected['properties']['scale']:
+            raise ValueError('View name/scale correspondence failed')
+        if sheet.SheetNumber!=self.expected['sheet_number'] or name(sheet)!=self.expected['sheet_name']:
+            raise ValueError('Sheet metadata mismatch')
+        if vp.ViewId!=view.Id or vp.SheetId!=sheet.Id or text_type(vp.Rotation)!=self.expected['rotation']:
+            raise ValueError('Viewport relationship/rotation mismatch')
+        if sheet.GetAllViewports().Count!=1 or block.OwnerViewId!=sheet.Id or block.GetTypeId()!=self.destination.GetElement(self.symbol_uid).Id:
+            raise ValueError('Sheet viewport/title-block ownership mismatch')
+        require_placement(point(vp.GetBoxCenter()),self.expected['fixture']['center'])
+        report['mapping']={'source_document_token':self.tokens['source'],'destination_document_token':self.tokens['destination'],
+                           'view':[self.expected['source_view'],c['view']], 'sheet':[self.expected['source_sheet'],c['sheet']],
+                           'viewport':[self.expected['source_viewport'],c['viewport']], 'actual_destination_level':identity(view.GenLevel)}
+        report['relationship_and_position_verified']=True
+        report['full_source_view_transfer_verified']=False
+        report['model_geometry_transfer']='NOT_REQUESTED_OR_VERIFIED'
+
+    def created_absent(self,report):
+        if not self.created_coverage_complete:return False
+        return all(self.destination.GetElement(eid) is None for eid in self.created_ids) and all(self.destination.GetElement(uid) is None for uid in self.created_uids)
+    def hold_unresolved(self,transaction,group):_UNRESOLVED.append((self,transaction,group))

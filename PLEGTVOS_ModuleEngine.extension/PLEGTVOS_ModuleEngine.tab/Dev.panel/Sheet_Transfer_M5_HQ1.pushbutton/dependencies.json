@@ -1,0 +1,226 @@
+{
+  "schema": "PLEGTVOS_HQ1_DEPENDENCIES/2",
+  "root": "BUTTON",
+  "entry_files": {
+    "script.py": "79004d40ad4a06d8415da20bd9dce87577f342c602bdecaf0b51415df391bfb1",
+    "hq1_loader.py": "de0d59fa782d3dd16a8bdd1536f30ca2edbbe7385552d110c799d1f60ff17bba"
+  },
+  "modules": [
+    {
+      "module": "m31_infrastructure",
+      "path": "vendor/m31_infrastructure.py",
+      "canonical_source": "PLEGTVOS_ModuleEngine.extension/PLEGTVOS_ModuleEngine.tab/Dev.panel/Sheet_Transfer_M5_R1.pushbutton/vendor/m31_infrastructure.py",
+      "sha256": "c6709dccb29958d4b96beeb98f182d898f7c05b2b7aca82adc9af402a2f36de3"
+    },
+    {
+      "module": "m30_contract",
+      "path": "vendor/m30_contract.py",
+      "canonical_source": "PLEGTVOS_ModuleEngine.extension/PLEGTVOS_ModuleEngine.tab/Dev.panel/Sheet_Transfer_M5_R1.pushbutton/vendor/m30_contract.py",
+      "sha256": "aafa55aa4ebe1abd4f854544110973a16a3d64aa541b942d7c4f173868f7093c"
+    },
+    {
+      "module": "m30_preflight",
+      "path": "vendor/m30_preflight.py",
+      "canonical_source": "PLEGTVOS_ModuleEngine.extension/PLEGTVOS_ModuleEngine.tab/Dev.panel/Sheet_Transfer_M5_R1.pushbutton/vendor/m30_preflight.py",
+      "sha256": "8e72e4b28078e5e6eff3053a17dfb843739af173a4ef74f79a3d6d0a2e70ad82"
+    },
+    {
+      "module": "m30_reporting",
+      "path": "vendor/m30_reporting.py",
+      "canonical_source": "PLEGTVOS_ModuleEngine.extension/PLEGTVOS_ModuleEngine.tab/Dev.panel/Sheet_Transfer_M5_R1.pushbutton/vendor/m30_reporting.py",
+      "sha256": "6d75999cd8a9a7816a8cd817ef690a0792fcfb7fba26da64d1d62276a3e3129a"
+    },
+    {
+      "module": "m30_core",
+      "path": "vendor/m30_core.py",
+      "canonical_source": "PLEGTVOS_ModuleEngine.extension/PLEGTVOS_ModuleEngine.tab/Dev.panel/Sheet_Transfer_M5_R1.pushbutton/vendor/m30_core.py",
+      "sha256": "c5f28af24f8288b72b3ad596763dd77bede429e7c653a2b751937f702ce26e0e"
+    },
+    {
+      "module": "m30_revit",
+      "path": "vendor/m30_revit.py",
+      "canonical_source": "PLEGTVOS_ModuleEngine.extension/PLEGTVOS_ModuleEngine.tab/Dev.panel/Sheet_Transfer_M5_R1.pushbutton/vendor/m30_revit.py",
+      "sha256": "d6a8cc0ee844c951a91007783157d3a0b4ba0aceee8ce54a584b0db2eb45932b"
+    },
+    {
+      "module": "inspect31_predicate",
+      "path": "vendor/inspect31_predicate.py",
+      "canonical_source": "PLEGTVOS_ModuleEngine.extension/PLEGTVOS_ModuleEngine.tab/Dev.panel/Sheet_Transfer_M5_R1.pushbutton/vendor/inspect31_predicate.py",
+      "sha256": "c6709dccb29958d4b96beeb98f182d898f7c05b2b7aca82adc9af402a2f36de3"
+    },
+    {
+      "module": "inspect31",
+      "path": "vendor/inspect31.py",
+      "canonical_source": "PLEGTVOS_ModuleEngine.extension/PLEGTVOS_ModuleEngine.tab/Dev.panel/Sheet_Transfer_M5_R1.pushbutton/vendor/inspect31.py",
+      "sha256": "151ea376cca9a2b23b96327cd3e20ce9fce94a71fc2cb6cebb5f117525708255"
+    },
+    {
+      "module": "inspect31_revit",
+      "path": "vendor/inspect31_revit.py",
+      "canonical_source": "PLEGTVOS_ModuleEngine.extension/PLEGTVOS_ModuleEngine.tab/Dev.panel/Sheet_Transfer_M5_R1.pushbutton/vendor/inspect31_revit.py",
+      "sha256": "d11ebe6d86974384412cea1b8e3c2b4a8fd9c32cc7fa0f413f779bb6348bb90d"
+    },
+    {
+      "module": "inspect31_report",
+      "path": "vendor/inspect31_report.py",
+      "canonical_source": "PLEGTVOS_ModuleEngine.extension/PLEGTVOS_ModuleEngine.tab/Dev.panel/Sheet_Transfer_M5_R1.pushbutton/vendor/inspect31_report.py",
+      "sha256": "527449d1397a4d9407367a353ee3e1d92b73a3c8a47157727b8eaa1990d01e1a"
+    },
+    {
+      "module": "revision_content",
+      "path": "vendor/revision_content.py",
+      "canonical_source": "PLEGTVOS_ModuleEngine.extension/PLEGTVOS_ModuleEngine.tab/Dev.panel/Sheet_Transfer_M5_R1.pushbutton/vendor/revision_content.py",
+      "sha256": "2d8ad6a630cfb0eb4370efdd4d6b1cfbb0d3a5c18a8f8b5628ccca010ee8691c"
+    },
+    {
+      "module": "scb_contract",
+      "path": "vendor/scb_contract.py",
+      "canonical_source": "PLEGTVOS_ModuleEngine.extension/PLEGTVOS_ModuleEngine.tab/Dev.panel/Sheet_Transfer_M5_R1.pushbutton/vendor/scb_contract.py",
+      "sha256": "2a36c9aa2eb3278a16cea682a832b6255e5b288f023acbdfa0723cb96f2b4eed"
+    },
+    {
+      "module": "scb_reporting",
+      "path": "vendor/scb_reporting.py",
+      "canonical_source": "PLEGTVOS_ModuleEngine.extension/PLEGTVOS_ModuleEngine.tab/Dev.panel/Sheet_Transfer_M5_R1.pushbutton/vendor/scb_reporting.py",
+      "sha256": "85707d2b493e63da003a29a399be1ec35a0bc620a088232175c7c018183640da"
+    },
+    {
+      "module": "scb_type_inspection",
+      "path": "vendor/scb_type_inspection.py",
+      "canonical_source": "PLEGTVOS_ModuleEngine.extension/PLEGTVOS_ModuleEngine.tab/Dev.panel/Sheet_Transfer_M5_R1.pushbutton/vendor/scb_type_inspection.py",
+      "sha256": "a18a43b4de779143f5b717477940074fe7ed77cd05574ed79e72f51f0ca53c74"
+    },
+    {
+      "module": "native_revision_compare",
+      "path": "vendor/native_revision_compare.py",
+      "canonical_source": "PLEGTVOS_ModuleEngine.extension/PLEGTVOS_ModuleEngine.tab/Dev.panel/Sheet_Transfer_M5_R1.pushbutton/vendor/native_revision_compare.py",
+      "sha256": "b115145f6c0b3786ca2e631f0f2a33490ea3fe78507983a6ebabd6cdb371cb62"
+    },
+    {
+      "module": "consolidated_contract",
+      "path": "vendor/consolidated_contract.py",
+      "canonical_source": "PLEGTVOS_ModuleEngine.extension/PLEGTVOS_ModuleEngine.tab/Dev.panel/Sheet_Transfer_OVT_Consolidated.pushbutton/consolidated_contract.py",
+      "sha256": "3798bdbce84e8482e3906506456f7ae1b61be0b3f9d30335bbaaccedc13b0dd2"
+    },
+    {
+      "module": "consolidated_reporting",
+      "path": "vendor/consolidated_reporting.py",
+      "canonical_source": "PLEGTVOS_ModuleEngine.extension/PLEGTVOS_ModuleEngine.tab/Dev.panel/Sheet_Transfer_OVT_Consolidated.pushbutton/consolidated_reporting.py",
+      "sha256": "e691135b82425907495a693bb5aba91146d984e2791521b93c42e9dc90c95946"
+    },
+    {
+      "module": "consolidated_core",
+      "path": "vendor/consolidated_core.py",
+      "canonical_source": "PLEGTVOS_ModuleEngine.extension/PLEGTVOS_ModuleEngine.tab/Dev.panel/Sheet_Transfer_OVT_Consolidated.pushbutton/consolidated_core.py",
+      "sha256": "b3d934f20912fbc93a0c2614c79dbcbcde4905a09aae838d4d08efad784b69d8"
+    },
+    {
+      "module": "consolidated_geometry",
+      "path": "vendor/consolidated_geometry.py",
+      "canonical_source": "PLEGTVOS_ModuleEngine.extension/PLEGTVOS_ModuleEngine.tab/Dev.panel/Sheet_Transfer_OVT_Consolidated.pushbutton/consolidated_geometry.py",
+      "sha256": "7d5ba059eee70d0d44a86d0c78a6ae2d3af0f7c8a5bcf67692d488da724002b4"
+    },
+    {
+      "module": "consolidated_scopes",
+      "path": "vendor/consolidated_scopes.py",
+      "canonical_source": "PLEGTVOS_ModuleEngine.extension/PLEGTVOS_ModuleEngine.tab/Dev.panel/Sheet_Transfer_OVT_Consolidated.pushbutton/consolidated_scopes.py",
+      "sha256": "bc66645a01e78e86a0694866fa6d80d07e2b00bc51e7b2726f6916cfd1f6e11c"
+    },
+    {
+      "module": "consolidated_type_inspection",
+      "path": "vendor/consolidated_type_inspection.py",
+      "canonical_source": "PLEGTVOS_ModuleEngine.extension/PLEGTVOS_ModuleEngine.tab/Dev.panel/Sheet_Transfer_OVT_Consolidated.pushbutton/consolidated_type_inspection.py",
+      "sha256": "2cb3f8dcc612947788ad5c62c1fbd53f6b94cc4a4553b54e4aab003c35924556"
+    },
+    {
+      "module": "consolidated_revit",
+      "path": "vendor/consolidated_revit.py",
+      "canonical_source": "PLEGTVOS_ModuleEngine.extension/PLEGTVOS_ModuleEngine.tab/Dev.panel/Sheet_Transfer_OVT_Consolidated.pushbutton/consolidated_revit.py",
+      "sha256": "df16c85db4da42cf9638b0532c71e50d5b0b7680b3967907bbfb3376ad11bc79"
+    },
+    {
+      "module": "r1_contract",
+      "path": "vendor/r1_contract.py",
+      "canonical_source": "PLEGTVOS_ModuleEngine.extension/PLEGTVOS_ModuleEngine.tab/Dev.panel/Sheet_Transfer_M5_R1.pushbutton/r1_contract.py",
+      "sha256": "84b00a3d3b571193baf90fbdc967e031c416b5d95d399e2174b7b1a01acb73c6"
+    },
+    {
+      "module": "r1_reporting",
+      "path": "vendor/r1_reporting.py",
+      "canonical_source": "PLEGTVOS_ModuleEngine.extension/PLEGTVOS_ModuleEngine.tab/Dev.panel/Sheet_Transfer_M5_R1.pushbutton/r1_reporting.py",
+      "sha256": "e86483ecb8a4a3e95669378c206aa813c582a8f91ed7556804c6db43b3fbd1ac"
+    },
+    {
+      "module": "plan",
+      "path": "vendor/plan.py",
+      "canonical_source": "experiments/bulk_sheet_transfer/plan.py",
+      "sha256": "8240bf1d5f62c37f49fee7d6fffdbd3653fea0a9b76aab8f7c09e28ccdaa5c99"
+    },
+    {
+      "module": "revisions",
+      "path": "vendor/revisions.py",
+      "canonical_source": "experiments/bulk_sheet_transfer/revisions.py",
+      "sha256": "0c54641bdc8d1f52211c87639595f41498361dc16360ddce0176457712daf1db"
+    },
+    {
+      "module": "validation",
+      "path": "vendor/validation.py",
+      "canonical_source": "experiments/bulk_sheet_transfer/validation.py",
+      "sha256": "906f76fb866999c6614806ddb185e42f4b13937fe5dd8e3d08f455d6d7175ea7"
+    },
+    {
+      "module": "reporting",
+      "path": "vendor/reporting.py",
+      "canonical_source": "experiments/bulk_sheet_transfer/reporting.py",
+      "sha256": "1768ea48d7a1eb76f38a12d88da1d46068911b39c79a46b4a454a78cc04891ff"
+    },
+    {
+      "module": "execution",
+      "path": "vendor/execution.py",
+      "canonical_source": "experiments/bulk_sheet_transfer/execution.py",
+      "sha256": "05167da22dcb585a4b62210c559c69958dcc0180b6ae7903f0e4bc11fdc2b4f4"
+    },
+    {
+      "module": "native_fidelity",
+      "path": "vendor/native_fidelity.py",
+      "canonical_source": "experiments/bulk_sheet_transfer/native_fidelity.py",
+      "sha256": "905ec5d38fd0c27b2458abf5ef5a7020c42dafdff2ac6bafa684e9f5c2251e2d"
+    },
+    {
+      "module": "discovery",
+      "path": "vendor/discovery.py",
+      "canonical_source": "experiments/bulk_sheet_transfer/discovery.py",
+      "sha256": "d9ea6d9456824b2f1b0ebab618f6038e5a7fb256d55af654b50f73733f7ccfe9"
+    },
+    {
+      "module": "revit_host",
+      "path": "vendor/revit_host.py",
+      "canonical_source": "experiments/bulk_sheet_transfer/revit_host.py",
+      "sha256": "ea8328525b452721e43ce29f54c23ca6590c98eaeb559f6244443e3e24bb3643"
+    },
+    {
+      "module": "hq1_contract",
+      "path": "hq1_contract.py",
+      "canonical_source": "experiments/m5_hq1/hq1_contract.py",
+      "sha256": "4a60f32a4815fa4851c8f3d58e55856b8bcc7cbd308165202ecf0711dee81ef7"
+    },
+    {
+      "module": "hq1_adapter",
+      "path": "hq1_adapter.py",
+      "canonical_source": "experiments/m5_hq1/hq1_adapter.py",
+      "sha256": "956427fc32eb6d18ba2b8b223348447fe74128872e53e9edf9f0e0339b45dc16"
+    },
+    {
+      "module": "hq1_runner",
+      "path": "hq1_runner.py",
+      "canonical_source": "experiments/m5_hq1/hq1_runner.py",
+      "sha256": "7654feebdcef29d067574f9aba19557fef3b1e18afb99f0c09c30a3c9cdcd808"
+    },
+    {
+      "module": "hq1_reporting",
+      "path": "hq1_reporting.py",
+      "canonical_source": "experiments/m5_hq1/hq1_reporting.py",
+      "sha256": "53b22c6a241832b167e5b4ee826df04e742617ed12d0f6934abaaa17b16384f4"
+    }
+  ]
+}
